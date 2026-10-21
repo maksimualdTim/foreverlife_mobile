@@ -1,0 +1,45 @@
+name: foreverlife_mobile
+description: Forever Life mobile Flutter app (iOS and Android)
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  flutter_svg: ^2.0.17
+  graphview: ^1.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Gilroy
+      fonts:
+        - asset: assets/fonts/gilroy-400.ttf
+          weight: 400
+        - asset: assets/fonts/gilroy-500.ttf
+          weight: 500
+        - asset: assets/fonts/gilroy-700.ttf
+          weight: 700
+        - asset: assets/fonts/gilroy-800.ttf
+          weight: 800
+  assets:
+    - assets/icons/
+    - assets/images/
+    - assets/images/products/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/app_icon_ios_1024.png"
+  remove_alpha_ios: true
+  min_sdk_android: 21
