@@ -8,6 +8,7 @@ abstract final class C {
   static const purple = Color(0xFF8136D8);
   static const purpleDark = Color(0xFF6010AC);
   static const lavender = Color(0xFFF0E6FC);
+  static const lavenderSoft = Color(0xFFF6EEFD);
   static const border = Color(0xFFECEDF4);
   static const green = Color(0xFF168453);
   static const red = Color(0xFFCF4160);

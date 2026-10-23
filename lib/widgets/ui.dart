@@ -32,32 +32,127 @@ class SvgIcon extends StatelessWidget {
       );
 }
 
-class LanguagePicker extends StatelessWidget {
+/// RU / UZ / KZ dropdown matching the web `LanguageSwitch`: a rounded pill
+/// (globe · code · chevron) opening a card with code, native name and a check.
+class LanguagePicker extends StatefulWidget {
   const LanguagePicker({super.key, this.compact = false});
   final bool compact;
   @override
+  State<LanguagePicker> createState() => _LanguagePickerState();
+}
+
+class _LanguagePickerState extends State<LanguagePicker> {
+  static const _titles = {
+    AppLanguage.ru: 'Русский',
+    AppLanguage.uz: 'O‘zbekcha',
+    AppLanguage.kz: 'Қазақша',
+  };
+  static const _menuWidth = 184.0;
+  final _controller = MenuController();
+  bool _open = false;
+
+  // Opens under the pill with right edges aligned, like the web's
+  // `placement="bottom end"`.
+  void _toggle(BuildContext anchor) {
+    if (_controller.isOpen) return _controller.close();
+    final size = (anchor.findRenderObject() as RenderBox).size;
+    _controller.open(
+        position: Offset(size.width - _menuWidth, size.height + 6));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final state = AppScope.watch(context);
-    return PopupMenuButton<AppLanguage>(
-      tooltip: tr(context, 'language'),
-      initialValue: state.language,
-      onSelected: state.setLanguage,
-      itemBuilder: (_) => [
+    final compact = widget.compact;
+    return MenuAnchor(
+      controller: _controller,
+      onOpen: () => setState(() => _open = true),
+      onClose: () => setState(() => _open = false),
+      style: MenuStyle(
+        backgroundColor: const WidgetStatePropertyAll(Colors.white),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        shadowColor: WidgetStatePropertyAll(C.ink.withValues(alpha: 0.35)),
+        elevation: const WidgetStatePropertyAll(8),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
+        fixedSize: const WidgetStatePropertyAll(Size.fromWidth(_menuWidth)),
+        shape: const WidgetStatePropertyAll(RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(20)),
+          side: BorderSide(color: C.border),
+        )),
+      ),
+      menuChildren: [
         for (final language in AppLanguage.values)
-          CheckedPopupMenuItem(
-            value: language,
-            checked: language == state.language,
-            child: Text(language.name.toUpperCase()),
+          MenuItemButton(
+            onPressed: () => state.setLanguage(language),
+            style: ButtonStyle(
+              padding: const WidgetStatePropertyAll(
+                  EdgeInsets.symmetric(horizontal: 10)),
+              minimumSize:
+                  const WidgetStatePropertyAll(Size(_menuWidth - 12, 44)),
+              shape: const WidgetStatePropertyAll(RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(12)))),
+              overlayColor: const WidgetStatePropertyAll(C.lavenderSoft),
+              backgroundColor: WidgetStateProperty.resolveWith((states) =>
+                  states.contains(WidgetState.focused) ||
+                          states.contains(WidgetState.hovered)
+                      ? C.lavenderSoft
+                      : Colors.transparent),
+            ),
+            trailingIcon: language == state.language
+                ? const SvgIcon('check', size: 16, color: C.purple)
+                : const SizedBox(width: 16),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              SizedBox(
+                width: 28,
+                child: Text(language.name.toUpperCase(),
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: C.muted)),
+              ),
+              Text(_titles[language]!,
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w600, color: C.ink)),
+              const SizedBox(width: 12),
+            ]),
           ),
       ],
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(state.language.name.toUpperCase(),
-              style: const TextStyle(
-                  fontWeight: FontWeight.w700, color: C.purple)),
-          const Icon(Icons.expand_more, size: 18, color: C.purple),
-        ]),
+      builder: (context, controller, _) => Semantics(
+        button: true,
+        label: tr(context, 'language'),
+        child: Material(
+          color: _open ? C.lavender : Colors.white,
+          shape: const StadiumBorder(side: BorderSide(color: C.border)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _toggle(context),
+            hoverColor: C.lavenderSoft,
+            splashColor: C.lavender,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: compact ? 36 : 44),
+              child: Padding(
+                padding: EdgeInsets.only(
+                    left: compact ? 10 : 14, right: compact ? 8 : 12),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  SvgIcon('globe', size: compact ? 16 : 18, color: C.muted),
+                  const SizedBox(width: 6),
+                  Text(state.language.name.toUpperCase(),
+                      style: TextStyle(
+                          fontSize: compact ? 13 : 15,
+                          fontWeight: FontWeight.w700,
+                          color: C.ink)),
+                  const SizedBox(width: 6),
+                  AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 150),
+                    child: SvgIcon('chevron-down',
+                        size: compact ? 15 : 17, color: C.muted),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

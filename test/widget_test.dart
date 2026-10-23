@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foreverlife_mobile/main.dart';
 import 'mock_api_fixture.dart';
-import 'package:foreverlife_mobile/core/l10n.dart';
 
 void main() {
   testWidgets('payouts to balance tab and RU UZ KZ language switch',
@@ -17,17 +16,16 @@ void main() {
     expect(find.text('Транзакции'), findsOneWidget);
     await tester.tap(find.text('RU').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byWidgetPredicate((widget) =>
-        widget is CheckedPopupMenuItem<AppLanguage> &&
-        widget.value == AppLanguage.uz));
+    await tester.tap(find.text('O‘zbekcha'));
     await tester.pumpAndSettle();
     expect(find.text('Tranzaksiyalar'), findsOneWidget);
     await tester.tap(find.text('UZ').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byWidgetPredicate((widget) =>
-        widget is CheckedPopupMenuItem<AppLanguage> &&
-        widget.value == AppLanguage.kz));
+    expect(find.text('Русский'), findsOneWidget);
+    await tester.tap(find.text('Қазақша'));
     await tester.pumpAndSettle();
+    // Let the mock API's reload latency elapse (the menu closes instantly).
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Транзакциялар'), findsOneWidget);
   });
 }
