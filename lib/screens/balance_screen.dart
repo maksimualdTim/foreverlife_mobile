@@ -268,12 +268,14 @@ class _BalanceScreenState extends State<BalanceScreen>
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
       ]));
 
+  /// Groups by day and wallet, so gift-balance operations get their own
+  /// card and total instead of being summed with the regular balance.
   List<Widget> _buildDayGroups(BuildContext context) {
-    final groups = <DateTime, List<MoneyTransaction>>{};
+    final groups = <(DateTime, String), List<MoneyTransaction>>{};
     for (final item in _transactions) {
       final date = _day(item);
       if (_hasMore && date == _day(_transactions.last)) continue;
-      groups.putIfAbsent(date, () => []).add(item);
+      groups.putIfAbsent((date, _wallet(item)), () => []).add(item);
     }
     final language = AppScope.watch(context).language;
     return [
@@ -282,9 +284,15 @@ class _BalanceScreenState extends State<BalanceScreen>
             padding: const EdgeInsets.fromLTRB(2, 12, 2, 8),
             child: Row(children: [
               Expanded(
-                  child: Text(dayLabel(group.key, language),
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 15))),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Text(dayLabel(group.key.$1, language),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 15)),
+                    Text(tr(context, 'commerce.${group.key.$2}'),
+                        style: const TextStyle(color: C.muted, fontSize: 12)),
+                  ])),
               _dayTotal(group.value),
             ])),
         WhiteCard(
@@ -300,6 +308,9 @@ class _BalanceScreenState extends State<BalanceScreen>
     ];
   }
 
+  String _wallet(MoneyTransaction item) =>
+      item.wallet == 'gift_balance' ? 'gift_balance' : 'regular_balance';
+
   DateTime _day(MoneyTransaction item) {
     final date = item.timestamp.toUtc().add(const Duration(hours: 5));
     return DateTime(date.year, date.month, date.day);
@@ -310,7 +321,8 @@ class _BalanceScreenState extends State<BalanceScreen>
     final negative = total.startsWith('-');
     return Text(
       '${negative ? '−' : total == '0.00' ? '' : '+'}${formatMoney(total.replaceFirst('-', ''))} ${tr(context, 'unit')}',
-      key: ValueKey('day-total-${_day(transactions.first).toIso8601String()}'),
+      key: ValueKey(
+          'day-total-${_day(transactions.first).toIso8601String()}-${_wallet(transactions.first)}'),
       style: TextStyle(
           fontWeight: FontWeight.w700,
           color: negative
