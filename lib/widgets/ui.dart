@@ -86,31 +86,43 @@ class AppTopBar extends StatelessWidget {
       height: 65,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
+        // Burger and bell left · logo centred · language right, as on web.
         child: Row(children: [
-          IconButton(
-            tooltip: tr(context, 'menu'),
-            onPressed: onMenu,
-            icon: const Icon(Icons.menu, color: Color(0xFF54516E), size: 29),
-          ),
-          const Expanded(child: Center(child: BrandMark(width: 138))),
-          if (navigation != null)
-            IconButton(
-              tooltip: tr(context, 'notifications'),
-              onPressed: () {
-                state.refreshNotificationCount();
-                navigation.onNotifications();
-              },
-              icon: Badge(
-                key: const ValueKey('notification-badge'),
-                isLabelVisible: state.unreadNotifications > 0,
-                label: Text(state.unreadNotifications > 99
-                    ? '99+'
-                    : '${state.unreadNotifications}'),
-                child:
-                    const Icon(Icons.notifications_outlined, color: C.purple),
+          Expanded(
+            child: Row(children: [
+              IconButton(
+                tooltip: tr(context, 'menu'),
+                onPressed: onMenu,
+                icon:
+                    const Icon(Icons.menu, color: Color(0xFF54516E), size: 29),
               ),
+              if (navigation != null)
+                IconButton(
+                  tooltip: tr(context, 'notifications'),
+                  onPressed: () {
+                    state.refreshNotificationCount();
+                    navigation.onNotifications();
+                  },
+                  icon: Badge(
+                    key: const ValueKey('notification-badge'),
+                    isLabelVisible: state.unreadNotifications > 0,
+                    label: Text(state.unreadNotifications > 99
+                        ? '99+'
+                        : '${state.unreadNotifications}'),
+                    child: const SvgIcon('bell', size: 22),
+                  ),
+                ),
+            ]),
+          ),
+          const BrandMark(width: 138),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: showLanguage
+                  ? const LanguagePicker(compact: true)
+                  : const SizedBox.shrink(),
             ),
-          if (showLanguage) const LanguagePicker(compact: true),
+          ),
         ]),
       ),
     );
