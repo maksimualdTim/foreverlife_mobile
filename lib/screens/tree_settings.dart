@@ -8,6 +8,7 @@ import '../data/models.dart';
 import '../widgets/ui.dart';
 import '../widgets/partner_tree.dart';
 import '../widgets/partner_suggest.dart';
+import '../widgets/status_view.dart';
 import 'api_screens.dart';
 import 'balance_screen.dart';
 
@@ -338,46 +339,7 @@ class _DashboardSectionState extends State<DashboardSection> {
         onMenu: widget.onMenu,
         builder: (context, data, reload) {
           if (widget.titleKey == 'status') {
-            final status = data['status'];
-            return [
-              WhiteCard(
-                  child: Text(
-                      tr(context,
-                          'office.status.ranks.${status['currentStatus']['code']}'),
-                      style: Theme.of(context).textTheme.titleLarge)),
-              const SizedBox(height: 12),
-              WhiteCard(
-                  child: Text(
-                      '${tr(context, 'left')}: ${status['leftVolume']} Б\n${tr(context, 'right')}: ${status['rightVolume']} Б')),
-              for (final row in status['statuses'] as List)
-                WhiteCard(
-                    margin: const EdgeInsets.only(top: 12),
-                    child: ListTile(
-                        leading: Icon(
-                            row['achieved'] == true
-                                ? Icons.check_circle
-                                : Icons.lock_outline,
-                            color: C.purple),
-                        title: Text(
-                            tr(context, 'office.status.ranks.${row['code']}')),
-                        subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (row['purchase'] != null)
-                                Text(
-                                    '${tr(context, 'office.status.purchaseRequirement')}: ${row['purchase']['current']} / ${row['purchase']['required']}'),
-                              Text(
-                                  '${row['volume']['current']} / ${row['volume']['required']} ${tr(context, 'shell.units.points')}'),
-                              if ((row['partners']['required'] as num) > 0) ...[
-                                Text(
-                                    '${row['partners']['current']} / ${row['partners']['required']} ${tr(context, 'partners')}'),
-                                for (final partner
-                                    in row['partners']['items'] as List? ?? [])
-                                  Text(
-                                      '${partner['firstName']} ${partner['lastName']} · ID ${partner['publicId']} · ${tr(context, 'office.status.ranks.${partner['statusCode']}')}'),
-                              ],
-                            ]))),
-            ];
+            return statusView(context, data['status'] as JsonMap);
           }
           if (widget.titleKey == 'personalPartners') {
             return [

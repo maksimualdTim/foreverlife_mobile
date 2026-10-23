@@ -36,6 +36,7 @@ flutter:
     - assets/icons/
     - assets/images/
     - assets/images/products/
+    - assets/images/statuses/
 
 flutter_launcher_icons:
   android: true
