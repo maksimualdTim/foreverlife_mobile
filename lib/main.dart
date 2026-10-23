@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'core/app_state.dart';
 import 'core/theme.dart';
+import 'screens/api_screens.dart';
 import 'screens/balance_screen.dart';
 import 'screens/payouts_screen.dart';
 import 'screens/shop_screen.dart';
@@ -96,6 +97,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   final _navigator = GlobalKey<NavigatorState>();
   final _selection = ValueNotifier<(int, String?)>((0, null));
   final Set<int> visitedTabs = {0};
+  // Bumped on every visit so the cart tab reloads its server quote.
+  int _cartVisit = 0;
   final _menuOpen = ValueNotifier(false);
   bool get menuOpen => _menuOpen.value;
 
@@ -126,6 +129,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void _selectTab(int value) {
     _navigator.currentState?.popUntil((route) => route.isFirst);
     visitedTabs.add(value);
+    if (value == ForeverBottomBar.cartIndex) _cartVisit++;
     _selection.value = (value, null);
     setState(() => _menuOpen.value = false);
   }
@@ -139,7 +143,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   Widget _content(int selectedTab, String? openedSection) => Column(children: [
-        if (openedSection != null)
+        if (openedSection == 'settings')
+          Expanded(child: SettingsScreen(onMenu: _openMenu))
+        else if (openedSection != null)
           Expanded(
               child: DashboardSection(
                   key: ValueKey(openedSection),
@@ -162,8 +168,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             visitedTabs.contains(3)
                 ? TreeScreen(onMenu: _openMenu)
                 : const SizedBox.shrink(),
-            visitedTabs.contains(4)
-                ? SettingsScreen(onMenu: _openMenu)
+            visitedTabs.contains(ForeverBottomBar.cartIndex)
+                ? ServerCartScreen(key: ValueKey(_cartVisit), onMenu: _openMenu)
                 : const SizedBox.shrink(),
           ])),
       ]);

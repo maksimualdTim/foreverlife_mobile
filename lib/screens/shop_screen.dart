@@ -28,11 +28,6 @@ class _ShopScreenState extends State<ShopScreen> {
       ));
 }
 
-void toCart(BuildContext context, VoidCallback onMenu) {
-  Navigator.of(context).push(CupertinoPageRoute<void>(
-      builder: (_) => ServerCartScreen(onMenu: onMenu)));
-}
-
 /// Reusable top-bar and scrolling content container used on all shop routes.
 class _ShopLayout extends StatelessWidget {
   const _ShopLayout({required this.onMenu, required this.children});
@@ -50,17 +45,6 @@ class _ShopLayout extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
                 children: children)),
       ])));
-}
-
-class _ShopBreadcrumb extends StatelessWidget {
-  const _ShopBreadcrumb({required this.labelKey, required this.onCart});
-  final String labelKey;
-  final VoidCallback onCart;
-  @override
-  Widget build(BuildContext context) => Row(children: [
-        Expanded(child: BackLabel(labelKey: labelKey)),
-        CartAction(onTap: onCart),
-      ]);
 }
 
 class ShopLanding extends StatefulWidget {
@@ -95,8 +79,7 @@ class _ShopLandingState extends State<ShopLanding> {
   @override
   Widget build(BuildContext context) =>
       _ShopLayout(onMenu: widget.onMenu, children: [
-        ScreenTitle(tr(context, 'shop'),
-            trailing: CartAction(onTap: () => toCart(context, widget.onMenu))),
+        ScreenTitle(tr(context, 'shop')),
         const SizedBox(height: 8),
         Text(tr(context, 'activityPrograms'),
             style: Theme.of(context).textTheme.titleLarge),
@@ -309,9 +292,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
   @override
   Widget build(BuildContext context) =>
       _ShopLayout(onMenu: widget.onMenu, children: [
-        _ShopBreadcrumb(
-            labelKey: 'backToShop',
-            onCart: () => toCart(context, widget.onMenu)),
+        const BackLabel(labelKey: 'backToShop'),
         Row(children: [
           Expanded(
               child: Text(
@@ -474,9 +455,7 @@ class _ProgramScreenState extends State<ProgramScreen> {
   @override
   Widget build(BuildContext context) =>
       _ShopLayout(onMenu: widget.onMenu, children: [
-        _ShopBreadcrumb(
-            labelKey: 'backToShop',
-            onCart: () => toCart(context, widget.onMenu)),
+        const BackLabel(labelKey: 'backToShop'),
         ScreenTitle('${tr(context, 'programTitle')} ${widget.program.id}'),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 18),

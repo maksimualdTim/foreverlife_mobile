@@ -13,6 +13,7 @@ class ForeverDrawer extends StatelessWidget {
     ('status', Icons.person_outline),
     ('personalPartners', Icons.hub_outlined),
     ('orderHistory', Icons.receipt_long_outlined),
+    ('settings', Icons.settings_outlined),
   ];
 
   @override

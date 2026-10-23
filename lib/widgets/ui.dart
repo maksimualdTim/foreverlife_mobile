@@ -136,39 +136,6 @@ class BackLabel extends StatelessWidget {
       );
 }
 
-class CartAction extends StatelessWidget {
-  const CartAction({super.key, required this.onTap});
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final count = AppScope.watch(context).cartCount;
-    return IconButton(
-      onPressed: onTap,
-      tooltip: tr(context, 'cart'),
-      icon: Stack(clipBehavior: Clip.none, children: [
-        const Icon(Icons.shopping_cart_outlined,
-            size: 31, color: Color(0xFF565078)),
-        if (count > 0)
-          Positioned(
-            right: -4,
-            top: -7,
-            child: Container(
-              decoration:
-                  const BoxDecoration(color: C.purple, shape: BoxShape.circle),
-              constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
-              alignment: Alignment.center,
-              child: Text('$count',
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold)),
-            ),
-          ),
-      ]),
-    );
-  }
-}
-
 class WhiteCard extends StatelessWidget {
   const WhiteCard(
       {super.key,
