@@ -26,10 +26,12 @@ class ApiPage extends StatefulWidget {
       {super.key,
       required this.path,
       required this.title,
+      this.subtitle,
       required this.onMenu,
       this.loader,
       required this.builder});
   final String path, title;
+  final String? subtitle;
   final VoidCallback onMenu;
   final Future<JsonMap> Function(ApiClient)? loader;
   final List<Widget> Function(BuildContext, JsonMap, VoidCallback) builder;
@@ -109,7 +111,7 @@ class _ApiPageState extends State<ApiPage> {
                         children: [
                           if (Navigator.of(context).canPop())
                             BackLabel(labelKey: 'backToShop'),
-                          ScreenTitle(widget.title),
+                          ScreenTitle(widget.title, subtitle: widget.subtitle),
                           ...widget.builder(context, snapshot.data!, reload)
                         ],
                       ));

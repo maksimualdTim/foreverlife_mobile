@@ -7,7 +7,7 @@ import '../data/api_client.dart';
 import '../data/models.dart';
 import '../widgets/ui.dart';
 import '../widgets/partner_tree.dart';
-import '../widgets/partner_suggest.dart';
+import '../widgets/tree_toolbar.dart';
 import '../widgets/status_view.dart';
 import 'api_screens.dart';
 import 'balance_screen.dart';
@@ -22,6 +22,8 @@ class TreeScreen extends StatefulWidget {
 class _TreeScreenState extends State<TreeScreen> {
   String? root;
   int revision = 0;
+  TreeViewMode viewMode = TreeViewMode.tree;
+  String query = '';
 
   @override
   Widget build(BuildContext context) {
@@ -36,26 +38,9 @@ class _TreeScreenState extends State<TreeScreen> {
               '/tree/subtree?public_id=${root ?? user?['publicId']}&depth=3');
         },
         title: tr(context, 'tree'),
+        subtitle: tr(context, 'office.tree.description'),
         onMenu: widget.onMenu,
         builder: (context, data, reload) => [
-              PartnerSuggest(
-                key: ValueKey('tree-search-$root'),
-                label: tr(context, 'search'),
-                search: (query) async {
-                  final result = await clientOf(context)
-                      .get('/tree/search?q=${Uri.encodeQueryComponent(query)}');
-                  return (result['items'] as List).cast<JsonMap>();
-                },
-                onSelected: (partner) {
-                  if (partner != null) {
-                    setState(() => root = partner['publicId'] as String);
-                  }
-                },
-              ),
-              if (root != null)
-                TextButton(
-                    onPressed: () => setState(() => root = null),
-                    child: Text(tr(context, 'myTree'))),
               if (data['tree'] == null)
                 WhiteCard(child: Text(tr(context, 'treeNotPlaced')))
               else
@@ -63,6 +48,28 @@ class _TreeScreenState extends State<TreeScreen> {
                   key: ValueKey(
                       'graph-$root:$revision:${identityHashCode(data)}'),
                   root: data['tree'] as JsonMap,
+                  viewMode: viewMode,
+                  toolbar: TreeToolbar(
+                    initialQuery: query,
+                    isViewingOwnTree: root == null,
+                    viewMode: viewMode,
+                    onViewModeChange: (mode) => setState(() => viewMode = mode),
+                    search: (text) async {
+                      final result = await clientOf(context).get(
+                          '/tree/search?q=${Uri.encodeQueryComponent(text)}');
+                      return (result['items'] as List).cast<JsonMap>();
+                    },
+                    onSelectPartner: (partner) => setState(() {
+                      root = partner['publicId'] as String;
+                      query = '${partner['firstName'] ?? ''} '
+                              '${partner['lastName'] ?? ''}'
+                          .trim();
+                    }),
+                    onReset: () => setState(() {
+                      root = null;
+                      query = '';
+                    }),
+                  ),
                   loadChildren: (id) async {
                     final result = await clientOf(context).get(
                         '/tree/subtree?public_id=${Uri.encodeQueryComponent(id)}&depth=1');

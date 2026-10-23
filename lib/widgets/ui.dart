@@ -362,16 +362,28 @@ void showNotice(BuildContext context, {String? message}) {
 }
 
 class ScreenTitle extends StatelessWidget {
-  const ScreenTitle(this.title, {super.key, this.trailing});
+  const ScreenTitle(this.title, {super.key, this.trailing, this.subtitle});
   final String title;
   final Widget? trailing;
+
+  /// Muted line under the title (web `PageTitle` subtitle).
+  final String? subtitle;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
+        padding: EdgeInsets.only(bottom: subtitle == null ? 12 : 20),
         child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
           Expanded(
-              child: Text(title,
-                  style: Theme.of(context).textTheme.headlineLarge)),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(title, style: Theme.of(context).textTheme.headlineLarge),
+                if (subtitle != null)
+                  Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(subtitle!,
+                          style:
+                              const TextStyle(fontSize: 16, color: C.muted))),
+              ])),
           if (trailing != null) trailing!,
         ]),
       );

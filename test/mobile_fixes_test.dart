@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:graphview/GraphView.dart';
 import 'package:foreverlife_mobile/core/app_state.dart';
 import 'package:foreverlife_mobile/core/l10n.dart';
 import 'package:foreverlife_mobile/core/theme.dart';
@@ -13,6 +12,7 @@ import 'package:foreverlife_mobile/screens/api_screens.dart';
 import 'package:foreverlife_mobile/screens/balance_screen.dart';
 import 'package:foreverlife_mobile/widgets/partner_suggest.dart';
 import 'package:foreverlife_mobile/widgets/partner_tree.dart';
+import 'package:foreverlife_mobile/widgets/tree_toolbar.dart';
 import 'package:foreverlife_mobile/widgets/ui.dart';
 import 'mock_api_fixture.dart';
 
@@ -357,15 +357,14 @@ void main() {
   });
 
   testWidgets(
-      'GraphView preserves left and right slots and loads unknown children on expand',
+      'PartnerTree preserves left and right slots and loads unknown children on expand',
       (tester) async {
     final loaded = <String>[];
     (String, String)? placement;
     final root = <String, dynamic>{
       ..._partner,
       'isExpanded': false,
-      'leftVolume': '1',
-      'rightVolume': '2',
+      'leftBranchPublicId': '87654321',
       'status': {'code': 'none'}
     };
     await _pump(
@@ -380,30 +379,73 @@ void main() {
               onDetails: (_) {},
               onPlace: (parentId, side) => placement = (parentId, side))
         ]));
-    expect(find.byType(GraphView), findsOneWidget);
-    expect(find.byIcon(Icons.person_add_outlined), findsNothing);
-    await tester.tap(find.byIcon(Icons.add_circle_outline));
+    final expand = find.bySemanticsLabel('Развернуть ветку');
+    final collapse = find.bySemanticsLabel('Свернуть ветку');
+    expect(find.text('Добавить слева'), findsNothing);
+    await tester.tap(expand);
     await tester.pumpAndSettle();
     expect(loaded, ['12345678']);
-    final graph = tester.widget<GraphView>(find.byType(GraphView)).graph;
-    expect(
-        graph
-            .successorsOf(graph.getNodeUsingKey(const ValueKey('12345678')))
-            .map((node) => node.key!.value),
-        ['12345678:left', '12345678:right']);
+    expect(find.text('Добавить слева'), findsOneWidget);
+    expect(find.text('Добавить справа'), findsOneWidget);
     await tester.tap(find.byTooltip('Центрировать дерево'));
     await tester.pumpAndSettle();
-    final left = find.widgetWithText(OutlinedButton, 'Левая ветка');
-    await tester.tap(left);
+    await tester.tap(find.text('Добавить слева'));
     await tester.pumpAndSettle();
     expect(placement, ('12345678', 'left'));
-    await tester.tap(find.byIcon(Icons.remove_circle_outline));
+    await tester.tap(collapse);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.person_add_outlined), findsNothing);
-    await tester.tap(find.byIcon(Icons.add_circle_outline));
+    expect(find.text('Добавить слева'), findsNothing);
+    await tester.tap(expand);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.person_add_outlined), findsNWidgets(2));
+    expect(find.text('Ветка не занята'), findsNWidgets(2));
     expect(loaded, ['12345678']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tree toolbar switches to the list view like the web',
+      (tester) async {
+    (String, String)? placement;
+    final root = <String, dynamic>{
+      ..._partner,
+      'isExpanded': true,
+      'children': [],
+      'status': {'code': 'none'}
+    };
+    var mode = TreeViewMode.tree;
+    var reset = false;
+    await _pump(
+        tester,
+        StatefulBuilder(
+            builder: (context, setState) => ListView(children: [
+                  PartnerTree(
+                      root: root,
+                      viewMode: mode,
+                      toolbar: TreeToolbar(
+                        search: (_) async => [],
+                        onSelectPartner: (_) {},
+                        onReset: () => reset = true,
+                        isViewingOwnTree: true,
+                        viewMode: mode,
+                        onViewModeChange: (value) =>
+                            setState(() => mode = value),
+                      ),
+                      loadChildren: (_) async => root,
+                      onDetails: (_) {},
+                      onPlace: (parentId, side) =>
+                          placement = (parentId, side))
+                ])));
+    expect(find.text('Ветка не занята'), findsNWidgets(2));
+    await tester.tap(find.text('Список'));
+    await tester.pumpAndSettle();
+    expect(find.text('левая ветка'), findsOneWidget);
+    expect(find.text('ID 12345678'), findsOneWidget);
+    await tester.tap(find.text('Добавить справа'));
+    expect(placement, ('12345678', 'right'));
+    await tester.tap(find.byTooltip('Моё дерево'));
+    expect(reset, isFalse);
+    await tester.tap(find.text('Дерево'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ветка не занята'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 }
