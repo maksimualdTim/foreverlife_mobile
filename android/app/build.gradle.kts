@@ -47,3 +47,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // FileProvider for opening downloaded MITI materials in other apps.
+    implementation("androidx.core:core-ktx:1.13.1")
+}

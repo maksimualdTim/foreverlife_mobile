@@ -13,6 +13,8 @@ import 'widgets/ui.dart';
 import 'screens/auth_screen.dart';
 import 'data/api_contract.dart';
 import 'data/api_client.dart';
+import 'data/miti.dart';
+import 'screens/miti_screens.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,9 +29,11 @@ void main() {
 }
 
 class ForeverLifeApp extends StatefulWidget {
-  const ForeverLifeApp({super.key, this.repository, this.apiClient});
+  const ForeverLifeApp(
+      {super.key, this.repository, this.apiClient, this.mitiApi});
   final ForeverApi? repository;
   final ApiClient? apiClient;
+  final MitiApi? mitiApi;
   @override
   State<ForeverLifeApp> createState() => _ForeverLifeAppState();
 }
@@ -40,7 +44,9 @@ class _ForeverLifeAppState extends State<ForeverLifeApp> {
   void initState() {
     super.initState();
     controller = AppController(
-        repository: widget.repository, apiClient: widget.apiClient);
+        repository: widget.repository,
+        apiClient: widget.apiClient,
+        mitiApi: widget.mitiApi);
     controller.initialize();
   }
 
@@ -145,6 +151,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Widget _content(int selectedTab, String? openedSection) => Column(children: [
         if (openedSection == 'settings')
           Expanded(child: SettingsScreen(onMenu: _openMenu))
+        else if (openedSection == 'miti')
+          Expanded(child: MitiHomeScreen(onMenu: _openMenu))
         else if (openedSection != null)
           Expanded(
               child: DashboardSection(

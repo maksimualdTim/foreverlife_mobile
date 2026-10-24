@@ -3,16 +3,19 @@ import 'package:flutter/material.dart';
 import '../data/api_client.dart';
 import '../data/api_contract.dart';
 import '../data/laravel_api.dart';
+import '../data/miti.dart';
 import '../data/platform_token_store.dart';
 import '../data/models.dart';
 import 'l10n.dart';
 
 class AppController extends ChangeNotifier {
-  AppController({ForeverApi? repository, ApiClient? apiClient}) {
+  AppController(
+      {ForeverApi? repository, ApiClient? apiClient, MitiApi? mitiApi}) {
     client = repository == null
         ? apiClient ?? ApiClient(store: const PlatformTokenStore())
         : apiClient;
     api = repository ?? LaravelApi(client!);
+    miti = mitiApi ?? (client == null ? null : LaravelMitiApi(client!));
     client?.onSessionExpired = () {
       authenticated = false;
       unreadNotifications = 0;
@@ -21,6 +24,9 @@ class AppController extends ChangeNotifier {
     };
   }
   late final ForeverApi api;
+
+  /// The MITI learning module; null only in tests without an API.
+  late final MitiApi? miti;
   late final ApiClient? client;
   AppLanguage language = AppLanguage.ru;
   bool initialized = false, authenticated = false;

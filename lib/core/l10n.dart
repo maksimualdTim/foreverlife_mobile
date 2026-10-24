@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'app_state.dart';
 import 'cabinet_translations.dart';
+import 'miti_translations.dart';
 
 enum AppLanguage { ru, uz, kz }
 
@@ -403,7 +404,7 @@ const _strings = <String, List<String>>{
 
 String tr(BuildContext context, String key) {
   final language = AppScope.watch(context).language;
-  final translations = _strings[key] ?? cabinetStrings[key];
+  final translations = _strings[key] ?? cabinetStrings[key] ?? mitiStrings[key];
   return translations == null
       ? key
       : (translations.length > language.index &&
