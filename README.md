@@ -10,10 +10,10 @@ The platform runners and assets already exist. Use the installed Flutter SDK:
 
 ```sh
 flutter pub get
-flutter run --dart-define=API_BASE_URL=https://your-laravel-origin
+flutter run --dart-define=API_BASE_URL=https://your-laravel-origin --dart-define=WEB_ORIGIN=https://foreverlife.pro
 ```
 
-Use the Laravel origin without `/api/v1`; the client appends that prefix. For local development, the default is `http://127.0.0.1:8000`. Android emulators use the host address `10.0.2.2` instead of loopback. Use an HTTPS origin for release builds.
+Use the Laravel origin without `/api/v1`; the client appends that prefix. `WEB_ORIGIN` is the website origin that MITI videos and images are loaded from (the default is `https://foreverlife.pro`). For local development, the default is `http://127.0.0.1:8000`. Android emulators use the host address `10.0.2.2` instead of loopback. Use an HTTPS origin for release builds.
 
 ## Check
 

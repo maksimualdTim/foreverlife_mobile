@@ -1,6 +1,6 @@
 # Mobile integration and verification
 
-Laravel, Inertia and React remain the website. Flutter is a JSON client of the same Laravel application and database. No dependencies were added.
+Laravel, Inertia and React remain the website. Flutter is a JSON client of the same Laravel application and database. The only third-party runtime packages are `webview_flutter` and `webview_flutter_wkwebview`, which play MITI videos (see below).
 
 ## Shared backend operations
 
@@ -158,3 +158,12 @@ Build Flutter with the real HTTPS Laravel origin in `--dart-define=API_BASE_URL=
 The readable Dart translation source mirrors the web cabinet dictionaries and falls back to Russian. Future wording changes should keep those shared strings synchronized. Source PHP, TypeScript and Dart are saved as normal formatted code; only standard build outputs are bundled.
 
 Temporary preview processes and the isolated PostgreSQL test server were stopped after verification. The existing website development processes were left running.
+
+
+## MITI learning module
+
+Menu → «Обучение MITI» opens the same learning module as the website's `/office/miti` (`lib/screens/miti_screens.dart`, data in `lib/data/miti.dart`): first steps, lessons, media, materials, news and events. It uses the `/api/v1/miti/*` endpoints with the same bearer token. Laravel decides access: locked lessons are shown with the status that opens them, playback of a locked video answers 403, and locked material categories are not returned. The content language is the app language (`X-Locale`).
+
+- Video: Laravel returns a signed Bunny player URL that expires after 15 minutes. `BunnyPlayer` (`lib/widgets/bunny_player.dart`) shows it in a WebView with Bunny's player.js. It resumes from the saved position and saves progress about every 15 seconds, on pause, at the end and when the player closes, through `PUT /miti/videos/{id}/progress`. The player page and MITI images are loaded with the website origin as referrer, because the Bunny pull zone refuses requests without one. Set the origin with `--dart-define=WEB_ORIGIN=https://foreverlife.pro` (this is the default).
+- Materials: `ApiClient.download` streams the file through the API, which checks access, into the app's temporary folder. The native `foreverlife/links` channel then opens it with `openFile`: the share sheet on iOS, and a FileProvider viewer chooser on Android.
+- Tests: `test/miti_test.dart` uses a fake `MitiApi`, injected through `ForeverLifeApp(mitiApi: …)`.

@@ -85,8 +85,7 @@ class ApiClient {
     return _save;
   }
 
-  Future<JsonMap> _send(String method, String path,
-      {JsonMap? data, String? access, String? refreshRequest}) async {
+  Uri _apiUri(String path) {
     final relative = Uri.parse(path);
     if (relative.hasScheme ||
         relative.hasAuthority ||
@@ -94,7 +93,12 @@ class ApiClient {
         relative.pathSegments.contains('..')) {
       throw const ApiException(400, 'Invalid API path.');
     }
-    final uri = baseUri.resolve('/api/v1$path');
+    return baseUri.resolve('/api/v1$path');
+  }
+
+  Future<JsonMap> _send(String method, String path,
+      {JsonMap? data, String? access, String? refreshRequest}) async {
+    final uri = _apiUri(path);
     final request = await transport
         .openUrl(method, uri)
         .timeout(const Duration(seconds: 20));
@@ -236,6 +240,54 @@ class ApiClient {
       await clear();
       onSessionExpired?.call();
     }
+  }
+
+  /// Streams a protected file (MITI materials) to [target]. Laravel checks
+  /// access on every download; an expired access token is rotated once.
+  Future<void> download(String path, File target) async {
+    var response = await _openDownload(path, _access);
+    if (response.statusCode == 401 && _refresh != null) {
+      await response.drain<void>();
+      final pending = _refreshing ??= _rotate();
+      try {
+        if (!await pending) {
+          throw const ApiException(401, 'Unauthenticated.');
+        }
+      } finally {
+        if (identical(_refreshing, pending)) _refreshing = null;
+      }
+      response = await _openDownload(path, _access);
+    }
+    if (response.statusCode >= 400) {
+      final raw = await utf8.decoder.bind(response).join();
+      var message = 'Request failed.';
+      try {
+        message =
+            (jsonDecode(raw) as JsonMap)['message']?.toString() ?? message;
+      } on Object {
+        // Not JSON: keep the generic message.
+      }
+      throw ApiException(response.statusCode, message);
+    }
+    try {
+      await response.pipe(target.openWrite());
+    } catch (_) {
+      if (await target.exists()) await target.delete();
+      rethrow;
+    }
+  }
+
+  Future<HttpClientResponse> _openDownload(String path, String? access) async {
+    final request = await transport
+        .getUrl(_apiUri(path))
+        .timeout(const Duration(seconds: 20));
+    request.followRedirects = false;
+    request.headers.set('X-Locale', locale);
+    request.headers.set('X-Region', region);
+    if (access != null) {
+      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $access');
+    }
+    return request.close().timeout(const Duration(seconds: 30));
   }
 
   void close() => transport.close(force: true);

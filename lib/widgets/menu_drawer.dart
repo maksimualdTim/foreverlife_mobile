@@ -10,6 +10,7 @@ class ForeverDrawer extends StatelessWidget {
   final ValueChanged<String> onOpen;
 
   static const items = <(String, IconData)>[
+    ('miti', Icons.school_outlined),
     ('status', Icons.person_outline),
     ('personalPartners', Icons.hub_outlined),
     ('orderHistory', Icons.receipt_long_outlined),
