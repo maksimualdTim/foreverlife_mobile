@@ -180,7 +180,7 @@ const cabinetStrings = <String, List<String>>{
     "Бағдарлама пакеттері"
   ],
   "commerce.program": ["Программа", "Dastur", "Бағдарлама"],
-  "commerce.periods": ["периодов", "davr", "кезең"],
+  "commerce.periods": ["мес.", "oy", "ай"],
   "commerce.variants": ["Варианты", "Variantlar", "Нұсқалар"],
   "commerce.variant": ["Вариант пакета", "Paket varianti", "Пакет нұсқасы"],
   "commerce.included": ["В составе", "Tarkibida", "Құрамында"],
@@ -482,9 +482,9 @@ const cabinetStrings = <String, List<String>>{
     "Күтілетін бонустар"
   ],
   "commerce.expectedRule": [
-    "Прогноз за текущий период. Начисление — после закрытия периода 8-го числа.",
-    "Joriy davr prognozi. Hisoblash davr yopilgach 8-kuni amalga oshadi.",
-    "Ағымдағы кезең болжамы. Есептеу кезең жабылғаннан кейін 8-інде болады."
+    "Ожидаемые бонусы. Бинар и инвайт начисляются 1, 8, 16 и 24 числа, подарочный бонус (кэшбэк) — 8 числа.",
+    "Kutilayotgan bonuslar. Binar va taklif bonusi har oyning 1, 8, 16 va 24-kunlari, sovg‘a bonusi (keshbek) esa 8-kuni hisoblanadi.",
+    "Күтілетін бонустар. Бинар және шақыру бонусы айдың 1, 8, 16 және 24-күндері, сыйлық бонусы (кэшбэк) 8-күні есептеледі."
   ],
   "commerce.cashback": ["Кэшбэк", "Keshbek", "Кэшбэк"],
   "commerce.invite": ["Инвайт", "Taklif bonusi", "Шақыру бонусы"],
