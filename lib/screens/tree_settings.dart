@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../core/program_name.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart';
 import '../core/theme.dart';
@@ -514,7 +515,7 @@ Future<void> showPartnerDetails(BuildContext context, JsonMap node) =>
                             activity.active
                                 ? 'commerce.active'
                                 : 'commerce.inactive')),
-                    row('commerce.program', activity.program),
+                    row('commerce.program', programName(activity.program)),
                     if (activity.expiresAt case final expiry?)
                       row('commerce.expiration',
                           officeDate(expiry, withTime: true)),

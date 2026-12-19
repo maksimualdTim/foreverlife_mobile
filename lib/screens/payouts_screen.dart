@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../core/program_name.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart';
 import '../core/theme.dart';
@@ -252,7 +253,7 @@ class _PayoutsScreenState extends State<PayoutsScreen>
       Wrap(spacing: 8, runSpacing: 8, children: [
         InfoBadge(tr(context,
             activity.active ? 'commerce.active' : 'commerce.inactive')),
-        InfoBadge('${tr(context, 'commerce.program')} ${activity.program}'),
+        InfoBadge('${tr(context, 'commerce.program')} ${programName(activity.program)}'),
       ]),
       if (activity.expiresAt case final expiry?) ...[
         const SizedBox(height: 12),

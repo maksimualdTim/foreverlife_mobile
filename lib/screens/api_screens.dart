@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../core/program_name.dart';
 import '../core/app_state.dart';
 import '../core/l10n.dart';
 import '../core/theme.dart';
@@ -578,7 +579,7 @@ class OrderConfirmation extends StatelessWidget {
                   if (line.activation['program'] != null) ...[
                     const Divider(),
                     Text(
-                        '${tr(context, 'commerce.program')} ${line.activation['program']}'),
+                        '${tr(context, 'commerce.program')} ${programName(line.activation['program'])}'),
                     Text(
                         '${tr(context, 'commerce.qualifyingPv')}: ${line.activation['granted_pv'] ?? '0'} ${tr(context, 'shell.units.points')}'),
                     if (line.activation['bonus_eligible'] == true) ...[
