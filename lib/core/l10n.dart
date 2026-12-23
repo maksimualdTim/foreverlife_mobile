@@ -130,7 +130,7 @@ const _strings = <String, List<String>>{
   'allBonuses': ['Все бонусы', 'Barcha bonuslar', 'Барлық бонустар'],
   'giftBonuses': ['Подарочные бонусы', 'Sovg‘a bonuslari', 'Сыйлық бонустары'],
   'cashback': ['Кешбек', 'Keshbek', 'Кешбэк'],
-  'invite': ['INVITE', 'INVITE', 'INVITE'],
+  'invite': ['HAMKOR', 'HAMKOR', 'HAMKOR'],
   'stepBonus': ['Step Bonus', 'Step Bonus', 'Step Bonus'],
   'branchTurnover': ['Оборот веток', 'Tarmoqlar aylanmasi', 'Тармақ айналымы'],
   'left': ['Слева', 'Chapda', 'Сол жақта'],
@@ -189,7 +189,7 @@ const _strings = <String, List<String>>{
     'Step Bonus hisoblash',
     'Step Bonus есептеу'
   ],
-  'txInvite': ['Бонус за приглашение', 'Taklif bonusi', 'Шақыру бонусы'],
+  'txInvite': ['Hamkor бонус', 'Hamkor bonus', 'Hamkor бонус'],
   'status': ['Статус', 'Maqom', 'Мәртебе'],
   'verification': ['Верификация', 'Tasdiqlash', 'Растау'],
   'withdrawals': [
