@@ -482,9 +482,9 @@ const cabinetStrings = <String, List<String>>{
     "Күтілетін бонустар"
   ],
   "commerce.expectedRule": [
-    "Ожидаемые бонусы. Бинар и инвайт начисляются 1, 8, 16 и 24 числа, подарочный бонус (кэшбэк) — 8 числа.",
-    "Kutilayotgan bonuslar. Binar va taklif bonusi har oyning 1, 8, 16 va 24-kunlari, sovg‘a bonusi (keshbek) esa 8-kuni hisoblanadi.",
-    "Күтілетін бонустар. Бинар және шақыру бонусы айдың 1, 8, 16 және 24-күндері, сыйлық бонусы (кэшбэк) 8-күні есептеледі."
+    "Ожидаемые бонусы. Бинар и инвайт начисляются 1, 8, 16 и 24 числа, подарочный бонус (кэшбэк) — 8 числа. Бонусы получает только партнёр, активный в день начисления: у неактивного накопленный объём бинара сгорает.",
+    "Kutilayotgan bonuslar. Binar va taklif bonusi har oyning 1, 8, 16 va 24-kunlari, sovg‘a bonusi (keshbek) esa 8-kuni hisoblanadi. Bonuslarni faqat hisoblash kunida faol bo‘lgan hamkor oladi: faol bo‘lmagan hamkorning binar uchun yig‘ilgan hajmi kuyadi.",
+    "Күтілетін бонустар. Бинар және шақыру бонусы айдың 1, 8, 16 және 24-күндері, сыйлық бонусы (кэшбэк) 8-күні есептеледі. Бонустарды есептеу күні белсенді серіктес қана алады: белсенді емес серіктестің бинарға жиналған көлемі күйіп кетеді."
   ],
   "commerce.cashback": ["Кэшбэк", "Keshbek", "Кэшбэк"],
   "commerce.invite": ["Инвайт", "Taklif bonusi", "Шақыру бонусы"],
