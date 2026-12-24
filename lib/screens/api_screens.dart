@@ -214,6 +214,30 @@ class ServerProductScreen extends StatelessWidget {
       });
 }
 
+/// Warns that the package being bought extends or lowers the running one. The
+/// text comes from the server.
+class PackageNotice extends StatelessWidget {
+  const PackageNotice(this.notice, {super.key});
+  final dynamic notice;
+  @override
+  Widget build(BuildContext context) => notice == null
+      ? const SizedBox.shrink()
+      : Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+              color: notice['type'] == 'downgrade'
+                  ? const Color(0xFFFEF2F2)
+                  : const Color(0xFFFFFBEB),
+              borderRadius: BorderRadius.circular(12)),
+          child: Text(notice['message'].toString(),
+              style: TextStyle(
+                  color: notice['type'] == 'downgrade'
+                      ? const Color(0xFF991B1B)
+                      : const Color(0xFF78350F))));
+}
+
 class ServerProgramVariantScreen extends StatelessWidget {
   const ServerProgramVariantScreen(
       {super.key,
@@ -231,10 +255,21 @@ class ServerProgramVariantScreen extends StatelessWidget {
       onMenu: onMenu,
       builder: (context, data, reload) {
         final item = data['variant'] as JsonMap;
+        // On a running PRO an ELITE set is sold only as an upgrade; the server
+        // puts the upgrade in the cart instead of the full-price set.
+        final upgrade = data['upgrade'] as JsonMap?;
+        final upgradeOnly = data['upgradeOnly'] == true;
+        final expires =
+            DateTime.tryParse(upgrade?['expiresAt']?.toString() ?? '');
         return [
           ProductPicture(filename: imageSource(item['image']), height: 240),
           const SizedBox(height: 16),
-          for (final content in item['contents'] as List)
+          if (upgrade != null)
+            Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(tr(context, 'commerce.additionalProducts'),
+                    style: Theme.of(context).textTheme.titleMedium)),
+          for (final content in (upgrade ?? item)['contents'] as List)
             WhiteCard(
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
@@ -244,12 +279,28 @@ class ServerProgramVariantScreen extends StatelessWidget {
                             filename: imageSource(content['image']))),
                     title: Text(content['name']),
                     trailing: Text('×${content['quantity']}'))),
-          Text('${item['price'] ?? '—'} ${data['region']['currency']}',
+          Text(
+              '${upgrade?['localTotal'] ?? item['price'] ?? '—'} ${data['region']['currency']}',
               style: Theme.of(context).textTheme.headlineMedium),
+          if (upgrade != null) ...[
+            const SizedBox(height: 6),
+            Text(tr(context, 'commerce.upgradeOnRunningPro')),
+            Text(
+                '${formatMoney(upgrade['unitsTotal'])} ${tr(context, 'unit')} · +${formatMoney(upgrade['points'])} ${tr(context, 'shell.units.points')}'),
+            if (expires != null)
+              Text(
+                  '${tr(context, 'commerce.expiration')}: ${officeDate(expires)}'),
+          ] else if (upgradeOnly) ...[
+            const SizedBox(height: 6),
+            Text(tr(context, 'commerce.upgradeUnavailable'),
+                style: const TextStyle(color: C.red)),
+          ],
+          PackageNotice(data['notice']),
           const SizedBox(height: 16),
           PrimaryButton(
-              label: tr(context, 'addToCart'),
-              onTap: item['available'] != true
+              label: tr(
+                  context, upgrade == null ? 'addToCart' : 'commerce.upgrade'),
+              onTap: (upgradeOnly ? upgrade == null : item['available'] != true)
                   ? null
                   : () async {
                       try {
@@ -317,6 +368,7 @@ class ServerCartScreen extends StatelessWidget {
                         '${tr(context, 'commerce.program')} ${line['program']['label']} · ${line['program']['months']} ${tr(context, 'commerce.periods')}'),
                   for (final content in line['contents'] as List? ?? [])
                     Text('${content['name']} ×${content['quantity']}'),
+                  PackageNotice(line['notice']),
                   if (line['error'] != null)
                     Text(line['error'].toString(),
                         style: const TextStyle(color: C.red)),
@@ -500,6 +552,10 @@ class _ServerCheckoutScreenState extends State<ServerCheckoutScreen> {
             field(context, tr(context, 'address'), address),
             field(context, tr(context, 'postalCode'), postal),
           ],
+          // Paid from the gift balance, a package activates nothing.
+          if (wallet == 'regular_balance')
+            for (final line in quote['lines'] as List? ?? [])
+              PackageNotice(line['notice']),
           const SizedBox(height: 20),
           PrimaryButton(
               label: tr(context, 'pay'),

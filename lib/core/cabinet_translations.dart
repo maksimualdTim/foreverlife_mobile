@@ -304,6 +304,16 @@ const cabinetStrings = <String, List<String>>{
     "Paket xaridi",
     "Пакет сатып алу"
   ],
+  "commerce.upgradeOnRunningPro": [
+    "У вас действует PRO, поэтому вы платите только разницу.",
+    "Sizda PRO amal qilmoqda, shuning uchun faqat farqni to‘laysiz.",
+    "Сізде PRO әрекет етеді, сондықтан тек айырмасын төлейсіз."
+  ],
+  "commerce.upgradeUnavailable": [
+    "У вас действует PRO, поэтому ELITE доступен только как апгрейд. Для этого набора апгрейда сейчас нет: выберите другой набор или обратитесь к менеджеру.",
+    "Sizda PRO amal qilmoqda, shuning uchun ELITE faqat paketni yangilash sifatida mavjud. Bu to‘plam uchun hozircha yangilash yo‘q: boshqa to‘plamni tanlang yoki menejerga murojaat qiling.",
+    "Сізде PRO әрекет етеді, сондықтан ELITE тек пакетті жаңарту ретінде қолжетімді. Бұл жинақ үшін қазір жаңарту жоқ: басқа жинақты таңдаңыз немесе менеджерге хабарласыңыз."
+  ],
   "commerce.package_upgrade": [
     "Апгрейд пакета",
     "Paketni yangilash",
