@@ -43,6 +43,7 @@ class PeriodRepository extends MockForeverApi {
           'cashback': '0.10',
           'invite': '0.20',
           'binary': '0.30',
+          'pool': '215.41',
           'source': 'projection'
         },
         'remainingPv': '12.66',
@@ -71,6 +72,7 @@ void main() {
     final summary = await PeriodRepository().getPayouts();
     expect(summary.expected, '90071992547409.99');
     expect(summary.gift, '0.10');
+    expect(summary.pool, '215.41');
     expect(summary.giftBalance, '18.90');
     expect(summary.remainingPv, '12.66');
     expect(formatMoney(summary.expected), '90 071 992 547 409,99');
@@ -91,6 +93,8 @@ void main() {
                 Scaffold(body: PayoutsScreen(onMenu: () {}, active: false)))));
     await tester.pumpAndSettle();
     expect(find.text('90 071 992 547 409,99 у.е.'), findsOneWidget);
+    expect(find.text('Pool Bonus'), findsOneWidget);
+    expect(find.text('215,41 у.е.'), findsOneWidget);
     expect(repository.requests, 1);
     controller.notifyListeners();
     await tester.pumpAndSettle();

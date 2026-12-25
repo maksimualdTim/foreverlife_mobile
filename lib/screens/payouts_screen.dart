@@ -137,6 +137,8 @@ class _PayoutsScreenState extends State<PayoutsScreen>
                     const Divider(),
                     _row('stepBonus', value.step),
                     const Divider(),
+                    _row('cabinet.bonuses.pool', value.pool),
+                    const Divider(),
                     Text(
                         tr(
                             context,

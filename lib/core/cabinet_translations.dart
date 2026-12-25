@@ -3,6 +3,7 @@ const cabinetStrings = <String, List<String>>{
   "cabinet.bonuses.cashback": ["Cashback", "Cashback", "Cashback"],
   "cabinet.bonuses.invite": ["Hamkor Bonus", "Hamkor Bonus", "Hamkor Bonus"],
   "cabinet.bonuses.step": ["Step Bonus", "Step Bonus", "Step Bonus"],
+  "cabinet.bonuses.pool": ["Pool Bonus", "Pool Bonus", "Pool Bonus"],
   "cabinet.payouts.title": [
     "Ожидаемые выплаты",
     "Kutilayotgan to‘lovlar",
@@ -492,9 +493,9 @@ const cabinetStrings = <String, List<String>>{
     "Күтілетін бонустар"
   ],
   "commerce.expectedRule": [
-    "Ожидаемые бонусы. Бинар и Hamkor бонус начисляются 1, 8, 16 и 24 числа, подарочный бонус (кэшбэк) — 8 числа. Бонусы получает только партнёр, активный в день начисления: у неактивного накопленный объём бинара сгорает.",
-    "Kutilayotgan bonuslar. Binar va Hamkor bonus har oyning 1, 8, 16 va 24-kunlari, sovg‘a bonusi (keshbek) esa 8-kuni hisoblanadi. Bonuslarni faqat hisoblash kunida faol bo‘lgan hamkor oladi: faol bo‘lmagan hamkorning binar uchun yig‘ilgan hajmi kuyadi.",
-    "Күтілетін бонустар. Бинар және Hamkor бонус айдың 1, 8, 16 және 24-күндері, сыйлық бонусы (кэшбэк) 8-күні есептеледі. Бонустарды есептеу күні белсенді серіктес қана алады: белсенді емес серіктестің бинарға жиналған көлемі күйіп кетеді."
+    "Ожидаемые бонусы. Бинар и Hamkor бонус начисляются 1, 8, 16 и 24 числа, подарочный бонус (кэшбэк) и Pool бонус — 8 числа. Бонусы получает только партнёр, активный в день начисления: у неактивного накопленный объём бинара сгорает.",
+    "Kutilayotgan bonuslar. Binar va Hamkor bonus har oyning 1, 8, 16 va 24-kunlari, sovg‘a bonusi (keshbek) va Pool bonus esa 8-kuni hisoblanadi. Bonuslarni faqat hisoblash kunida faol bo‘lgan hamkor oladi: faol bo‘lmagan hamkorning binar uchun yig‘ilgan hajmi kuyadi.",
+    "Күтілетін бонустар. Бинар және Hamkor бонус айдың 1, 8, 16 және 24-күндері, сыйлық бонусы (кэшбэк) және Pool бонус 8-күні есептеледі. Бонустарды есептеу күні белсенді серіктес қана алады: белсенді емес серіктестің бинарға жиналған көлемі күйіп кетеді."
   ],
   "commerce.cashback": ["Кэшбэк", "Keshbek", "Кэшбэк"],
   "commerce.invite": ["Hamkor бонус", "Hamkor bonus", "Hamkor бонус"],
